@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Tra Cứu Trạm & Hiệp Phước</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f0f2f5;
+      overflow: hidden;
+    }
+    header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 48px;
+      background: #0f172a;
+      color: #fff;
+      padding: 0 16px;
+      font-size: 16px;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 10;
+    }
+    header span.sub {
+      font-size: 12px;
+      font-weight: 400;
+      color: #94a3b8;
+    }
+    #chat {
+      position: fixed;
+      top: 48px;
+      bottom: 66px;
+      left: 0;
+      right: 0;
+      padding: 14px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .msg {
+      max-width: 85%;
+      padding: 10px 14px;
+      border-radius: 16px;
+      font-size: 15px;
+      line-height: 1.45;
+      white-space: pre-line;
+      word-break: break-word;
+    }
+    .user {
+      align-self: flex-end;
+      background: #0084ff;
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+    .bot {
+      align-self: flex-start;
+      background: #fff;
+      color: #0f172a;
+      border-bottom-left-radius: 4px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+    }
+    .badge-tram {
+      display: inline-block;
+      background: #dbeafe;
+      color: #1d4ed8;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 13px;
+    }
+    .badge-hp {
+      display: inline-block;
+      background: #fef3c7;
+      color: #b45309;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 13px;
+    }
+    #input-area {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 66px;
+      display: flex;
+      align-items: center;
+      padding: 10px 12px;
+      background: #fff;
+      border-top: 1px solid #cbd5e1;
+      gap: 8px;
+      z-index: 10;
+    }
+    input {
+      flex: 1;
+      height: 44px;
+      padding: 0 14px;
+      font-size: 16px;
+      border: 1.5px solid #94a3b8;
+      border-radius: 22px;
+      outline: none;
+      background: #f8fafc;
+      color: #0f172a;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    input:focus {
+      border-color: #0084ff;
+      background: #fff;
+    }
+    button {
+      height: 44px;
+      padding: 0 18px;
+      font-size: 16px;
+      font-weight: 600;
+      background: #0084ff;
+      color: #fff;
+      border: none;
+      border-radius: 22px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>Tra Cứu Tuyến</div>
+  <span class="sub" id="stats"></span>
+</header>
+
+<div id="chat">
+  <div class="msg bot">Nhập tên tỉnh/thành hoặc mã số (VD: <b>cần thơ</b>, <b>90</b>, <b>khánh hòa</b>, <b>0</b>):</div>
+</div>
+
+<div id="input-area">
+  <input type="text" id="txt" placeholder="Gõ tên tỉnh hoặc mã..." autocomplete="off">
+  <button id="btnSend" type="button">Gửi</button>
+</div>
+
+<script>
+  const RAW_DATA = [
+    { loai: "TRẠM", ma: "27", ten: "CAO BẰNG" },
+    { loai: "TRẠM", ma: "26", ten: "BẮC CẠN" },
+    { loai: "TRẠM", ma: "31", ten: "HÀ GIANG" },
+    { loai: "TRẠM", ma: "30", ten: "TUYÊN QUANG" },
+    { loai: "TRẠM", ma: "29", ten: "PHÚ THỌ" },
+    { loai: "TRẠM", ma: "33", ten: "LÀO CAI" },
+    { loai: "TRẠM", ma: "32", ten: "YÊN BÁI" },
+    { loai: "TRẠM", ma: "28", ten: "VĨNH PHÚC" },
+    { loai: "TRẠM", ma: "39", ten: "LAI CHÂU" },
+    { loai: "TRẠM", ma: "38", ten: "ĐIỆN BIÊN" },
+    { loai: "TRẠM", ma: "36", ten: "SƠN LA" },
+    { loai: "TRẠM", ma: "35", ten: "HÒA BÌNH" },
+    { loai: "TRẠM", ma: "24", ten: "LẠNG SƠN" },
+    { loai: "TRẠM", ma: "23", ten: "BẮC GIANG" },
+    { loai: "TRẠM", ma: "22", ten: "BẮC NINH" },
+    { loai: "TRẠM", ma: "20", ten: "QUANG NINH" },
+    { loai: "TRẠM", ma: "18", ten: "HẢI PHÒNG" },
+    { loai: "TRẠM", ma: "17", ten: "HẢI DƯƠNG" },
+    { loai: "TRẠM", ma: "16", ten: "HƯNG YÊN" },
+    { loai: "TRẠM", ma: "41", ten: "THÁI BÌNH" },
+    { loai: "TRẠM", ma: "42", ten: "NAM ĐỊNH" },
+    { loai: "TRẠM", ma: "40", ten: "HÀ NAM" },
+    { loai: "TRẠM", ma: "43", ten: "NINH BÌNH" },
+    { loai: "TRẠM", ma: "44", ten: "THANH HÓA" },
+    { loai: "TRẠM", ma: "46", ten: "NGHỆ AN" },
+    { loai: "TRẠM", ma: "48", ten: "HÀ TĨNH" },
+    { loai: "TRẠM", ma: "51", ten: "QUẢNG BÌNH" },
+    { loai: "TRẠM", ma: "90", ten: "CẦN THƠ" },
+    { loai: "TRẠM", ma: "94", ten: "TRÀ VINH" },
+    { loai: "TRẠM", ma: "89", ten: "VĨNH LONG" },
+    { loai: "TRẠM", ma: "92", ten: "KIÊN GIANG" },
+    { loai: "TRẠM", ma: "88", ten: "AN GIANG" },
+    { loai: "TRẠM", ma: "86", ten: "TIỀN GIANG" },
+    { loai: "TRẠM", ma: "85", ten: "LONG AN" },
+    { loai: "TRẠM", ma: "87", ten: "ĐỒNG THÁP" },
+    { loai: "TRẠM", ma: "93", ten: "BẾN TRE" },
+    { loai: "TRẠM", ma: "91", ten: "HẬU GIANG" },
+    { loai: "TRẠM", ma: "97", ten: "CÀ MAU" },
+    { loai: "TRẠM", ma: "96", ten: "BẠC LIÊU" },
+
+    { loai: "HIỆP PHƯỚC", ma: "80", ten: "BÌNH THUẬN" },
+    { loai: "HIỆP PHƯỚC", ma: "84", ten: "TÂY NINH" },
+    { loai: "HIỆP PHƯỚC", ma: "79", ten: "BÀ RỊA VŨNG TÀU" },
+    { loai: "HIỆP PHƯỚC", ma: "66", ten: "NINH THUẬN" },
+    { loai: "HIỆP PHƯỚC", ma: "67", ten: "LÂM ĐỒNG" },
+    { loai: "HIỆP PHƯỚC", ma: "63", ten: "ĐẮKLAK" },
+    { loai: "HIỆP PHƯỚC", ma: "64", ten: "ĐAK NÔNG" },
+    { loai: "HIỆP PHƯỚC", ma: "83", ten: "BÌNH PHƯỚC" },
+    { loai: "HIỆP PHƯỚC", ma: "65", ten: "KHÁNH HÒA" },
+    { loai: "HIỆP PHƯỚC", ma: "0",  ten: "ĐÀ NẴNG" },
+    { loai: "HIỆP PHƯỚC", ma: "50", ten: "QUÃNG NAM" },
+    { loai: "HIỆP PHƯỚC", ma: "62", ten: "PHÚ YÊN" },
+    { loai: "HIỆP PHƯỚC", ma: "59", ten: "BÌNH ĐỊNH" },
+    { loai: "HIỆP PHƯỚC", ma: "58", ten: "KON TOM" },
+    { loai: "HIỆP PHƯỚC", ma: "60", ten: "GIA LAI" },
+    { loai: "HIỆP PHƯỚC", ma: "53", ten: "HUẾ" },
+    { loai: "HIỆP PHƯỚC", ma: "52", ten: "QUẢNG TRỊ" },
+    { loai: "HIỆP PHƯỚC", ma: "57", ten: "QUẢNG NGÃI" }
+  ];
+
+  const byTen = new Map();
+  const byMa = new Map();
+
+  function norm(s) {
+    return s.toLowerCase().replace(/\s+/g, " ").trim();
+  }
+
+  for (const item of RAW_DATA) {
+    byTen.set(norm(item.ten), item);
+    if (!byMa.has(item.ma)) byMa.set(item.ma, []);
+    byMa.get(item.ma).push(item);
+  }
+
+  const tramCount = RAW_DATA.filter(x => x.loai === "TRẠM").length;
+  const hpCount = RAW_DATA.filter(x => x.loai === "HIỆP PHƯỚC").length;
+  document.getElementById("stats").textContent = `TRẠM: ${tramCount} | HP: ${hpCount}`;
+
+  function formatItem(item) {
+    const tag = item.loai === "TRẠM"
+      ? `<span class="badge-tram">TRẠM</span>`
+      : `<span class="badge-hp">HIỆP PHƯỚC</span>`;
+    return `${tag} <b>${item.ten}</b> (Mã: <b>${item.ma}</b>)`;
+  }
+
+  function lookup(query) {
+    const q = norm(query);
+    if (byTen.has(q)) return formatItem(byTen.get(q));
+    if (byMa.has(q)) return byMa.get(q).map(formatItem).join("\n");
+
+    const matches = RAW_DATA.filter(item => norm(item.ten).includes(q));
+    if (matches.length === 1) return formatItem(matches[0]);
+    if (matches.length > 1) {
+      return `Tìm thấy ${matches.length} kết quả:\n` + matches.map(formatItem).join("\n");
+    }
+    return "Không tìm thấy dữ liệu khớp.";
+  }
+
+  function send() {
+    const input = document.getElementById("txt");
+    const raw = input.value.trim();
+    if (!raw) return;
+
+    addMsg(raw, "user", false);
+    input.value = "";
+    addMsg(lookup(raw), "bot", true);
+  }
+
+  function addMsg(content, sender, isHtml) {
+    const chat = document.getElementById("chat");
+    const div = document.createElement("div");
+    div.className = "msg " + sender;
+    if (isHtml) div.innerHTML = content;
+    else div.textContent = content;
+    chat.appendChild(div);
+    chat.scrollTop = chat.scrollHeight;
+  }
+
+  document.getElementById("btnSend").addEventListener("click", send);
+  document.getElementById("txt").addEventListener("keydown", function(e) {
+    if (e.key === "Enter") send();
+  });
+</script>
+
+</body>
+</html>
