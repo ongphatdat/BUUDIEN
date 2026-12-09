@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Tra Cứu Trạm & Hiệp Phước</title>
   <style>
-    * { box-sizing: border-box; }
+    *, *::before, *::after { box-sizing: border-box; }
     html, body {
       margin: 0;
       padding: 0;
@@ -89,6 +89,12 @@
       border-radius: 6px;
       font-size: 13px;
     }
+    .hint {
+      display: block;
+      margin-top: 4px;
+      font-size: 12px;
+      color: #64748b;
+    }
     #input-area {
       position: fixed;
       bottom: 0;
@@ -142,7 +148,7 @@
 </header>
 
 <div id="chat">
-  <div class="msg bot">Nhập tên tỉnh/thành hoặc mã số (VD: <b>cần thơ</b>, <b>90</b>, <b>khánh hòa</b>, <b>0</b>):</div>
+  <div class="msg bot">Nhập tên tỉnh/thành (có dấu, không dấu hoặc hơi sai chính tả) hoặc mã số (VD: <b>can tho</b>, <b>90</b>, <b>khanh hoa</b>, <b>0</b>):</div>
 </div>
 
 <div id="input-area">
@@ -212,15 +218,73 @@
     { loai: "HIỆP PHƯỚC", ma: "57", ten: "QUẢNG NGÃI" }
   ];
 
-  const byTen = new Map();
-  const byMa = new Map();
+  // Các cách viết tắt / biến thể thường gặp -> chuẩn hóa về tên trong RAW_DATA
+  const ALIASES = {
+    "brvt": "BÀ RỊA VŨNG TÀU",
+    "ba ria": "BÀ RỊA VŨNG TÀU",
+    "vung tau": "BÀ RỊA VŨNG TÀU",
+    "daklak": "ĐẮKLAK",
+    "dac lak": "ĐẮKLAK",
+    "dak lac": "ĐẮKLAK",
+    "dac lac": "ĐẮKLAK",
+    "daknong": "ĐAK NÔNG",
+    "dac nong": "ĐAK NÔNG",
+    "quang nam": "QUÃNG NAM",
+    "quang ngai": "QUẢNG NGÃI",
+    "kon tum": "KON TOM",
+    "kontum": "KON TOM",
+    "thua thien hue": "HUẾ",
+    "tt hue": "HUẾ",
+    "tthue": "HUẾ"
+  };
+
+  function stripTone(s) {
+    return s
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/đ/g, "d")
+      .replace(/Đ/g, "D");
+  }
 
   function norm(s) {
-    return s.toLowerCase().replace(/\s+/g, " ").trim();
+    return s.toLowerCase().replace(/[^a-z0-9\sà-ỹđ]/gi, " ").replace(/\s+/g, " ").trim();
   }
+
+  function normPlain(s) {
+    return stripTone(norm(s)).replace(/\s+/g, " ").trim();
+  }
+
+  function compact(s) {
+    return normPlain(s).replace(/\s+/g, "");
+  }
+
+  // Khoảng cách chỉnh sửa (Levenshtein) để bắt lỗi gõ thiếu/thừa/sai ký tự
+  function editDistance(a, b) {
+    const m = a.length, n = b.length;
+    if (m === 0) return n;
+    if (n === 0) return m;
+    const dp = Array.from({ length: m + 1 }, (_, i) => [i]);
+    for (let j = 1; j <= n; j++) dp[0][j] = j;
+    for (let i = 1; i <= m; i++) {
+      for (let j = 1; j <= n; j++) {
+        const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+        dp[i][j] = Math.min(
+          dp[i - 1][j] + 1,
+          dp[i][j - 1] + 1,
+          dp[i - 1][j - 1] + cost
+        );
+      }
+    }
+    return dp[m][n];
+  }
+
+  const byTen = new Map();
+  const byPlain = new Map();
+  const byMa = new Map();
 
   for (const item of RAW_DATA) {
     byTen.set(norm(item.ten), item);
+    byPlain.set(normPlain(item.ten), item);
     if (!byMa.has(item.ma)) byMa.set(item.ma, []);
     byMa.get(item.ma).push(item);
   }
@@ -229,24 +293,99 @@
   const hpCount = RAW_DATA.filter(x => x.loai === "HIỆP PHƯỚC").length;
   document.getElementById("stats").textContent = `TRẠM: ${tramCount} | HP: ${hpCount}`;
 
-  function formatItem(item) {
+  function formatItem(item, guessNote = "") {
     const tag = item.loai === "TRẠM"
       ? `<span class="badge-tram">TRẠM</span>`
       : `<span class="badge-hp">HIỆP PHƯỚC</span>`;
-    return `${tag} <b>${item.ten}</b> (Mã: <b>${item.ma}</b>)`;
+    const note = guessNote ? `<span class="hint">Đoán từ: "${guessNote}"</span>` : "";
+    return `${tag} <b>${item.ten}</b> (Mã: <b>${item.ma}</b>)${note}`;
   }
 
-  function lookup(query) {
-    const q = norm(query);
-    if (byTen.has(q)) return formatItem(byTen.get(q));
-    if (byMa.has(q)) return byMa.get(q).map(formatItem).join("\n");
+  function scoreItem(queryPlain, queryCompact, item) {
+    const itemPlain = normPlain(item.ten);
+    const itemCompact = compact(item.ten);
 
-    const matches = RAW_DATA.filter(item => norm(item.ten).includes(q));
-    if (matches.length === 1) return formatItem(matches[0]);
-    if (matches.length > 1) {
-      return `Tìm thấy ${matches.length} kết quả:\n` + matches.map(formatItem).join("\n");
+    if (itemPlain === queryPlain || itemCompact === queryCompact) return 1000;
+    if (itemPlain.includes(queryPlain) || itemCompact.includes(queryCompact)) return 800;
+
+    // So khớp từng từ (ví dụ gõ "tho" khớp "can tho", gõ "phuoc" khớp "binh phuoc")
+    const qWords = queryPlain.split(" ").filter(Boolean);
+    const iWords = itemPlain.split(" ").filter(Boolean);
+    let wordScore = 0;
+
+    for (const qw of qWords) {
+      if (qw.length < 2) continue;
+      for (const iw of iWords) {
+        if (iw === qw) wordScore += 180;
+        else if (iw.startsWith(qw) || iw.includes(qw)) wordScore += 120;
+        else {
+          const dist = editDistance(qw, iw);
+          const maxLen = Math.max(qw.length, iw.length);
+          const sim = 1 - dist / maxLen;
+          if (sim >= 0.65) wordScore += Math.round(sim * 140);
+        }
+      }
     }
-    return "Không tìm thấy dữ liệu khớp.";
+
+    const distFull = editDistance(queryCompact, itemCompact);
+    const maxFull = Math.max(queryCompact.length, itemCompact.length, 1);
+    const fullSim = 1 - distFull / maxFull;
+    const fullScore = fullSim >= 0.55 ? Math.round(fullSim * 300) : 0;
+
+    return Math.max(wordScore, fullScore);
+  }
+
+  function lookup(rawQuery) {
+    const q = norm(rawQuery);
+    const qPlain = normPlain(rawQuery);
+    const qCompact = compact(rawQuery);
+
+    if (!qPlain) return "Vui lòng nhập tên tỉnh/thành hoặc mã số.";
+
+    // 1. Khớp chính xác mã số
+    if (byMa.has(q)) {
+      return byMa.get(q).map(x => formatItem(x)).join("\n");
+    }
+
+    // 2. Khớp tên có dấu hoặc không dấu
+    if (byTen.has(q)) return formatItem(byTen.get(q));
+    if (byPlain.has(qPlain)) return formatItem(byPlain.get(qPlain));
+
+    // 3. Khớp từ viết tắt / biến thể
+    if (ALIASES[qPlain] && byTen.has(norm(ALIASES[qPlain]))) {
+      return formatItem(byTen.get(norm(ALIASES[qPlain])), rawQuery.trim());
+    }
+    if (ALIASES[qCompact] && byTen.has(norm(ALIASES[qCompact]))) {
+      return formatItem(byTen.get(norm(ALIASES[qCompact])), rawQuery.trim());
+    }
+
+    // 4. Tìm chuỗi con không dấu
+    const subMatches = RAW_DATA.filter(item =>
+      normPlain(item.ten).includes(qPlain) || compact(item.ten).includes(qCompact)
+    );
+    if (subMatches.length === 1) {
+      return formatItem(subMatches[0]);
+    }
+    if (subMatches.length > 1) {
+      return `Tìm thấy ${subMatches.length} kết quả:\n` + subMatches.map(x => formatItem(x)).join("\n");
+    }
+
+    // 5. Đoán khi sai chính tả bằng điểm tương đồng
+    const ranked = RAW_DATA
+      .map(item => ({ item, score: scoreItem(qPlain, qCompact, item) }))
+      .filter(x => x.score >= 95)
+      .sort((a, b) => b.score - a.score);
+
+    if (ranked.length === 0) {
+      return "Không tìm thấy dữ liệu khớp. Thử gõ tên tỉnh (có/không dấu) hoặc mã số.";
+    }
+
+    if (ranked.length === 1 || ranked[0].score - ranked[1].score >= 60) {
+      return formatItem(ranked[0].item, rawQuery.trim());
+    }
+
+    const top = ranked.slice(0, 4);
+    return `Gợi ý gần đúng cho "${rawQuery.trim()}":\n` + top.map(x => formatItem(x.item)).join("\n");
   }
 
   function send() {
