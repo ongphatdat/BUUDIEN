@@ -12,37 +12,45 @@
       width: 100%;
       height: 100%;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: #f0f2f5;
+      background: #eef2f6;
+      color: #0f172a;
       overflow: hidden;
+      -webkit-tap-highlight-color: transparent;
     }
     header {
       position: fixed;
       top: 0;
       left: 0;
       right: 0;
-      height: 48px;
-      background: #0f172a;
+      height: 52px;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
       color: #fff;
       padding: 0 16px;
       font-size: 16px;
-      font-weight: 600;
+      font-weight: 700;
+      letter-spacing: 0.2px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       z-index: 10;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.16);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     }
     header span.sub {
       font-size: 12px;
-      font-weight: 400;
-      color: #94a3b8;
+      font-weight: 600;
+      color: #cbd5e1;
+      background: rgba(255, 255, 255, 0.1);
+      padding: 4px 10px;
+      border-radius: 999px;
     }
     #chat {
       position: fixed;
-      top: 48px;
-      bottom: 66px;
+      top: 52px;
+      bottom: 70px;
       left: 0;
       right: 0;
-      padding: 14px;
+      padding: 14px 14px 18px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
@@ -50,44 +58,89 @@
       -webkit-overflow-scrolling: touch;
     }
     .msg {
-      max-width: 85%;
-      padding: 10px 14px;
-      border-radius: 16px;
+      max-width: 86%;
+      padding: 11px 14px;
+      border-radius: 18px;
       font-size: 15px;
-      line-height: 1.45;
+      line-height: 1.5;
       white-space: pre-line;
       word-break: break-word;
+      animation: popIn 0.14s ease-out;
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
     }
     .user {
       align-self: flex-end;
-      background: #0084ff;
+      background: linear-gradient(135deg, #0284c7 0%, #2563eb 100%);
       color: #fff;
-      border-bottom-right-radius: 4px;
+      border-bottom-right-radius: 5px;
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.24);
     }
     .bot {
       align-self: flex-start;
-      background: #fff;
+      background: #ffffff;
       color: #0f172a;
-      border-bottom-left-radius: 4px;
-      box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+      border-bottom-left-radius: 5px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
     }
     .badge-tram {
       display: inline-block;
       background: #dbeafe;
       color: #1d4ed8;
+      border: 1px solid #bfdbfe;
       font-weight: 700;
       padding: 2px 8px;
-      border-radius: 6px;
-      font-size: 13px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      letter-spacing: 0.3px;
     }
     .badge-hp {
       display: inline-block;
       background: #fef3c7;
       color: #b45309;
+      border: 1px solid #fde68a;
       font-weight: 700;
       padding: 2px 8px;
-      border-radius: 6px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      letter-spacing: 0.3px;
+    }
+    .badge-bc {
+      display: inline-block;
+      background: #dcfce7;
+      color: #15803d;
+      border: 1px solid #bbf7d0;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      letter-spacing: 0.3px;
+    }
+    .badge-guess {
+      display: inline-block;
+      background: #f1f5f9;
+      color: #475569;
+      border: 1px solid #cbd5e1;
+      font-weight: 600;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      margin-left: 5px;
+      vertical-align: middle;
+    }
+    .dong-note {
+      display: block;
+      margin-top: 6px;
+      padding: 5px 9px;
+      border-radius: 8px;
+      background: #fffbeb;
+      border-left: 3px solid #d97706;
       font-size: 13px;
+      font-weight: 600;
+      color: #92400e;
     }
     .hint {
       display: block;
@@ -100,43 +153,58 @@
       bottom: 0;
       left: 0;
       right: 0;
-      height: 66px;
+      min-height: 70px;
+      padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
       display: flex;
       align-items: center;
-      padding: 10px 12px;
-      background: #fff;
-      border-top: 1px solid #cbd5e1;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-top: 1px solid #e2e8f0;
       gap: 8px;
       z-index: 10;
     }
     input {
       flex: 1;
       height: 44px;
-      padding: 0 14px;
+      padding: 0 16px;
       font-size: 16px;
-      border: 1.5px solid #94a3b8;
+      border: 1.5px solid #cbd5e1;
       border-radius: 22px;
       outline: none;
       background: #f8fafc;
       color: #0f172a;
+      transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
       -webkit-appearance: none;
       appearance: none;
     }
+    input::placeholder {
+      color: #94a3b8;
+    }
     input:focus {
-      border-color: #0084ff;
-      background: #fff;
+      border-color: #2563eb;
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
     }
     button {
       height: 44px;
       padding: 0 18px;
-      font-size: 16px;
-      font-weight: 600;
-      background: #0084ff;
+      font-size: 15px;
+      font-weight: 700;
+      background: linear-gradient(135deg, #0284c7 0%, #2563eb 100%);
       color: #fff;
       border: none;
       border-radius: 22px;
       cursor: pointer;
       flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
+      transition: transform 0.1s ease, filter 0.15s ease;
+    }
+    button:hover {
+      filter: brightness(1.04);
+    }
+    button:active {
+      transform: scale(0.97);
     }
   </style>
 </head>
@@ -148,18 +216,20 @@
 </header>
 
 <div id="chat">
-  <div class="msg bot">Nhập tên tỉnh/thành (có dấu, không dấu hoặc hơi sai chính tả) hoặc mã số (VD: <b>can tho</b>, <b>90</b>, <b>khanh hoa</b>, <b>0</b>):</div>
+  <div class="msg bot">Nhập tên tỉnh, bưu cục/huyện, mã số hoặc gõ <b>đóng</b> (VD: <b>kế sách</b>, <b>951750</b>, <b>trường khánh</b>, <b>700920</b>):</div>
 </div>
 
 <div id="input-area">
-  <input type="text" id="txt" placeholder="Gõ tên tỉnh hoặc mã..." autocomplete="off">
+  <input type="text" id="txt" placeholder="Gõ tên tỉnh, bưu cục hoặc mã..." autocomplete="off">
   <button id="btnSend" type="button">Gửi</button>
 </div>
 
 <script>
+  // DỮ LIỆU GỐC (T = TRẠM, HP = HIỆP PHƯỚC, BC = MÃ BƯU CỤC / ĐÓNG MÃ)
   const RAW_DATA = [
     { loai: "TRẠM", ma: "27", ten: "CAO BẰNG" },
     { loai: "TRẠM", ma: "26", ten: "BẮC CẠN" },
+    { loai: "TRẠM", ma: "25", ten: "THÁI NGUYÊN" },
     { loai: "TRẠM", ma: "31", ten: "HÀ GIANG" },
     { loai: "TRẠM", ma: "30", ten: "TUYÊN QUANG" },
     { loai: "TRẠM", ma: "29", ten: "PHÚ THỌ" },
@@ -198,6 +268,8 @@
     { loai: "TRẠM", ma: "97", ten: "CÀ MAU" },
     { loai: "TRẠM", ma: "96", ten: "BẠC LIÊU" },
 
+    { loai: "HIỆP PHƯỚC", ma: "82", ten: "BÌNH DƯƠNG", dong: "Đóng CT cho BC 700910 (HP)" },
+    { loai: "HIỆP PHƯỚC", ma: "81", ten: "ĐỒNG NAI", dong: "Đóng CT cho BC 700910 (HP)" },
     { loai: "HIỆP PHƯỚC", ma: "80", ten: "BÌNH THUẬN" },
     { loai: "HIỆP PHƯỚC", ma: "84", ten: "TÂY NINH" },
     { loai: "HIỆP PHƯỚC", ma: "79", ten: "BÀ RỊA VŨNG TÀU" },
@@ -215,27 +287,179 @@
     { loai: "HIỆP PHƯỚC", ma: "60", ten: "GIA LAI" },
     { loai: "HIỆP PHƯỚC", ma: "53", ten: "HUẾ" },
     { loai: "HIỆP PHƯỚC", ma: "52", ten: "QUẢNG TRỊ" },
-    { loai: "HIỆP PHƯỚC", ma: "57", ten: "QUẢNG NGÃI" }
+    { loai: "HIỆP PHƯỚC", ma: "57", ten: "QUẢNG NGÃI" },
+
+    // DANH SÁCH BƯU CỤC / ĐÓNG MÃ SÓC TRĂNG & KIỆN HCM
+    { loai: "BƯU CỤC", ma: "952090", ten: "KẾ SÁCH" },
+    { loai: "BƯU CỤC", ma: "953570", ten: "VĨNH CHÂU" },
+    { loai: "BƯU CỤC", ma: "952750", ten: "THẠNH TRỊ" },
+    { loai: "BƯU CỤC", ma: "952340", ten: "MỸ TÚ" },
+    { loai: "BƯU CỤC", ma: "954350", ten: "CHÂU THÀNH" },
+    { loai: "BƯU CỤC", ma: "951750", ten: "LONG PHÚ", dong: "Gồm: Long Phú, Trường Khánh, Tân Thạnh" },
+    { loai: "BƯU CỤC", ma: "951050", ten: "SÓC TRĂNG - MỸ XUYÊN" },
+    { loai: "BƯU CỤC", ma: "954410", ten: "SÓC TRĂNG 2" },
+    { loai: "BƯU CỤC", ma: "954530", ten: "TRẦN ĐỀ - TÀI VĂN" },
+    { loai: "BƯU CỤC", ma: "954120", ten: "NGÃ NĂM" },
+    { loai: "BƯU CỤC", ma: "953890", ten: "CÙ LAO DUNG" },
+    { loai: "BƯU CỤC", ma: "700920", ten: "KIỆN HCM", dong: "Đóng CT cho HCM Nội 700920" }
   ];
 
-  // Các cách viết tắt / biến thể thường gặp -> chuẩn hóa về tên trong RAW_DATA
-  const ALIASES = {
-    "brvt": "BÀ RỊA VŨNG TÀU",
-    "ba ria": "BÀ RỊA VŨNG TÀU",
+  // PHÂN LOẠI GHI CHÚ MÃ ĐÓNG TRÊN BẢNG GỐC
+  const DONG_CODES = {
+    "100910": `<span class="badge-tram">TRẠM</span> <b>BC 100910</b>: Đóng CT cho BC 100910 (Hà Nội liên / TP. Hà Nội và miền Bắc)`,
+    "700910": `<span class="badge-hp">HIỆP PHƯỚC</span> <b>BC 700910</b>: Đóng CT cho BC 700910 (Miền Nam; có ghi chú HP cho 82 BÌNH DƯƠNG & 81 ĐỒNG NAI)`,
+    "700920": `<span class="badge-bc">BƯU CỤC</span> <b>700920 - KIỆN HCM</b>: Đóng CT cho HCM Nội 700920 (Các địa chỉ phát tại TP. HCM)`,
+    "550910": `<span class="badge-hp">HIỆP PHƯỚC</span> <b>BC 550910</b>: Đóng CT cho BC 550910 (Miền Trung)`
+  };
+
+  function renderDongSummary() {
+    return (
+      "<b>Phân loại ghi chú đóng mã:</b>\n" +
+      `<span class="badge-tram">TRẠM</span>\n` +
+      "• <b>100910</b>: Đóng CT cho BC 100910 (Hà Nội liên / TP. Hà Nội và miền Bắc)\n" +
+      `<span class="badge-hp">HIỆP PHƯỚC</span>\n` +
+      "• <b>700910</b>: Đóng CT cho BC 700910 (Miền Nam; ghi chú riêng HP cho <b>82 BÌNH DƯƠNG</b> & <b>81 ĐỒNG NAI</b>)\n" +
+      "• <b>550910</b>: Đóng CT cho BC 550910 (Miền Trung)\n" +
+      `<span class="badge-bc">BƯU CỤC</span>\n` +
+      "• <b>700920</b>: Kiện HCM (Đóng CT cho HCM Nội 700920)\n" +
+      "• <b>951050</b>: Sóc Trăng - Mỹ Xuyên | <b>954410</b>: Sóc Trăng 2\n" +
+      "• <b>952090</b>: Kế Sách | <b>953570</b>: Vĩnh Châu | <b>952750</b>: Thạnh Trị\n" +
+      "• <b>952340</b>: Mỹ Tú | <b>954350</b>: Châu Thành | <b>954120</b>: Ngã Năm\n" +
+      "• <b>951750</b>: Long Phú (Trường Khánh, Tân Thạnh)\n" +
+      "• <b>954530</b>: Trần Đề - Tài Văn | <b>953890</b>: Cù Lao Dung"
+    );
+  }
+
+  // LỚP ĐOÁN BỔ SUNG: Ánh xạ địa danh / xã / huyện / thành phố -> tên mục trong RAW_DATA
+  const SUPPLEMENTAL_PLACES = {
+    // Sóc Trăng & các xã/huyện
+    "soc trang": "SÓC TRĂNG - MỸ XUYÊN",
+    "my xuyen": "SÓC TRĂNG - MỸ XUYÊN",
+    "soc trang my xuyen": "SÓC TRĂNG - MỸ XUYÊN",
+    "soc trang 2": "SÓC TRĂNG 2",
+    "ke sach": "KẾ SÁCH",
+    "vinh chau": "VĨNH CHÂU",
+    "thanh tri": "THẠNH TRỊ",
+    "my tu": "MỸ TÚ",
+    "chau thanh": "CHÂU THÀNH",
+    "long phu": "LONG PHÚ",
+    "truong khanh": "LONG PHÚ",
+    "tan thanh": "LONG PHÚ",
+    "tran de": "TRẦN ĐỀ - TÀI VĂN",
+    "tai van": "TRẦN ĐỀ - TÀI VĂN",
+    "tran de tai van": "TRẦN ĐỀ - TÀI VĂN",
+    "nga 5": "NGÃ NĂM",
+    "nga nam": "NGÃ NĂM",
+    "cu lao dung": "CÙ LAO DUNG",
+    "kien hcm": "KIỆN HCM",
+    "hcm": "KIỆN HCM",
+    "tp hcm": "KIỆN HCM",
+    "tphcm": "KIỆN HCM",
+    "sai gon": "KIỆN HCM",
+
+    // Khánh Hòa
+    "nha trang": "KHÁNH HÒA",
+    "cam ranh": "KHÁNH HÒA",
+    "ninh hoa": "KHÁNH HÒA",
+    "dien khanh": "KHÁNH HÒA",
+    "van ninh": "KHÁNH HÒA",
+    "cam lam": "KHÁNH HÒA",
+    "khanh son": "KHÁNH HÒA",
+    "khanh vinh": "KHÁNH HÒA",
+
+    // Lâm Đồng
+    "da lat": "LÂM ĐỒNG",
+    "bao loc": "LÂM ĐỒNG",
+    "duc trong": "LÂM ĐỒNG",
+    "di linh": "LÂM ĐỒNG",
+    "lac duong": "LÂM ĐỒNG",
+
+    // Bà Rịa - Vũng Tàu
     "vung tau": "BÀ RỊA VŨNG TÀU",
+    "ba ria": "BÀ RỊA VŨNG TÀU",
+    "brvt": "BÀ RỊA VŨNG TÀU",
+    "phu my": "BÀ RỊA VŨNG TÀU",
+    "ho tram": "BÀ RỊA VŨNG TÀU",
+    "con dao": "BÀ RỊA VŨNG TÀU",
+
+    // Bình Thuận & Ninh Thuận
+    "phan thiet": "BÌNH THUẬN",
+    "la gi": "BÌNH THUẬN",
+    "mui ne": "BÌNH THUẬN",
+    "phan rang": "NINH THUẬN",
+    "thap cham": "NINH THUẬN",
+
+    // Tây Nguyên & Miền Trung
+    "buon ma thuot": "ĐẮKLAK",
+    "bmt": "ĐẮKLAK",
     "daklak": "ĐẮKLAK",
     "dac lak": "ĐẮKLAK",
     "dak lac": "ĐẮKLAK",
     "dac lac": "ĐẮKLAK",
+    "gia nghia": "ĐAK NÔNG",
     "daknong": "ĐAK NÔNG",
     "dac nong": "ĐAK NÔNG",
-    "quang nam": "QUÃNG NAM",
-    "quang ngai": "QUẢNG NGÃI",
+    "pleiku": "GIA LAI",
     "kon tum": "KON TOM",
     "kontum": "KON TOM",
+    "quy nhon": "BÌNH ĐỊNH",
+    "tuy hoa": "PHÚ YÊN",
+    "hoi an": "QUÃNG NAM",
+    "tam ky": "QUÃNG NAM",
+    "quang nam": "QUÃNG NAM",
+    "quang ngai": "QUẢNG NGÃI",
+    "ly son": "QUẢNG NGÃI",
+    "dong hoi": "QUẢNG BÌNH",
+    "dong ha": "QUẢNG TRỊ",
     "thua thien hue": "HUẾ",
     "tt hue": "HUẾ",
-    "tthue": "HUẾ"
+    "tthue": "HUẾ",
+    "vinh": "NGHỆ AN",
+
+    // Miền Bắc
+    "ha long": "QUANG NINH",
+    "cam pha": "QUANG NINH",
+    "mong cai": "QUANG NINH",
+    "uong bi": "QUANG NINH",
+    "sa pa": "LÀO CAI",
+    "dien bien phu": "ĐIỆN BIÊN",
+    "moc chau": "SƠN LA",
+    "viet tri": "PHÚ THỌ",
+    "tam dao": "VĨNH PHÚC",
+    "tu son": "BẮC NINH",
+    "chi linh": "HẢI DƯƠNG",
+    "do son": "HẢI PHÒNG",
+    "cat ba": "HẢI PHÒNG",
+    "thai nguyen": "THÁI NGUYÊN",
+
+    // Đông Nam Bộ & ĐBSCL
+    "thu dau mot": "BÌNH DƯƠNG",
+    "di an": "BÌNH DƯƠNG",
+    "thuan an": "BÌNH DƯƠNG",
+    "ben cat": "BÌNH DƯƠNG",
+    "tan uyen": "BÌNH DƯƠNG",
+    "bien hoa": "ĐỒNG NAI",
+    "long khanh": "ĐỒNG NAI",
+    "nhon trach": "ĐỒNG NAI",
+    "long thanh": "ĐỒNG NAI",
+    "phu quoc": "KIÊN GIANG",
+    "rach gia": "KIÊN GIANG",
+    "ha tien": "KIÊN GIANG",
+    "long xuyen": "AN GIANG",
+    "chau doc": "AN GIANG",
+    "my tho": "TIỀN GIANG",
+    "cai be": "TIỀN GIANG",
+    "cao lanh": "ĐỒNG THÁP",
+    "sa dec": "ĐỒNG THÁP",
+    "hong ngu": "ĐỒNG THÁP",
+    "tan an": "LONG AN",
+    "vi thanh": "HẬU GIANG",
+    "nga bay": "HẬU GIANG",
+    "long my": "HẬU GIANG",
+    "o mon": "CẦN THƠ",
+    "binh thuy": "CẦN THƠ",
+    "cai rang": "CẦN THƠ",
+    "thot not": "CẦN THƠ"
   };
 
   function stripTone(s) {
@@ -258,7 +482,6 @@
     return normPlain(s).replace(/\s+/g, "");
   }
 
-  // Khoảng cách chỉnh sửa (Levenshtein) để bắt lỗi gõ thiếu/thừa/sai ký tự
   function editDistance(a, b) {
     const m = a.length, n = b.length;
     if (m === 0) return n;
@@ -289,50 +512,79 @@
     byMa.get(item.ma).push(item);
   }
 
+  const placeEntries = Object.entries(SUPPLEMENTAL_PLACES).map(([place, prov]) => ({
+    placePlain: normPlain(place),
+    placeCompact: compact(place),
+    province: prov
+  }));
+
   const tramCount = RAW_DATA.filter(x => x.loai === "TRẠM").length;
   const hpCount = RAW_DATA.filter(x => x.loai === "HIỆP PHƯỚC").length;
-  document.getElementById("stats").textContent = `TRẠM: ${tramCount} | HP: ${hpCount}`;
+  const bcCount = RAW_DATA.filter(x => x.loai === "BƯU CỤC").length;
+  document.getElementById("stats").textContent = `T: ${tramCount} | HP: ${hpCount} | BC: ${bcCount}`;
 
-  function formatItem(item, guessNote = "") {
-    const tag = item.loai === "TRẠM"
-      ? `<span class="badge-tram">TRẠM</span>`
-      : `<span class="badge-hp">HIỆP PHƯỚC</span>`;
-    const note = guessNote ? `<span class="hint">Đoán từ: "${guessNote}"</span>` : "";
-    return `${tag} <b>${item.ten}</b> (Mã: <b>${item.ma}</b>)${note}`;
+  function formatItem(item, isSupplemental = false, noteText = "") {
+    let tag = `<span class="badge-tram">TRẠM</span>`;
+    if (item.loai === "HIỆP PHƯỚC") tag = `<span class="badge-hp">HIỆP PHƯỚC</span>`;
+    else if (item.loai === "BƯU CỤC") tag = `<span class="badge-bc">BƯU CỤC</span>`;
+
+    const guessBadge = isSupplemental ? `<span class="badge-guess">Đoán bổ sung</span>` : "";
+    const dongLine = item.dong ? `<span class="dong-note">Đóng: ${item.dong}</span>` : "";
+    const note = noteText ? `<span class="hint">${noteText}</span>` : "";
+    return `${tag} <b>${item.ten}</b> (Mã: <b>${item.ma}</b>)${guessBadge}${dongLine}${note}`;
   }
 
-  function scoreItem(queryPlain, queryCompact, item) {
-    const itemPlain = normPlain(item.ten);
-    const itemCompact = compact(item.ten);
-
-    if (itemPlain === queryPlain || itemCompact === queryCompact) return 1000;
-    if (itemPlain.includes(queryPlain) || itemCompact.includes(queryCompact)) return 800;
-
-    // So khớp từng từ (ví dụ gõ "tho" khớp "can tho", gõ "phuoc" khớp "binh phuoc")
-    const qWords = queryPlain.split(" ").filter(Boolean);
-    const iWords = itemPlain.split(" ").filter(Boolean);
-    let wordScore = 0;
-
-    for (const qw of qWords) {
-      if (qw.length < 2) continue;
-      for (const iw of iWords) {
-        if (iw === qw) wordScore += 180;
-        else if (iw.startsWith(qw) || iw.includes(qw)) wordScore += 120;
-        else {
-          const dist = editDistance(qw, iw);
-          const maxLen = Math.max(qw.length, iw.length);
-          const sim = 1 - dist / maxLen;
-          if (sim >= 0.65) wordScore += Math.round(sim * 140);
-        }
+  function matchSupplementalPlace(qPlain, qCompact) {
+    for (const p of placeEntries) {
+      if (p.placePlain === qPlain || p.placeCompact === qCompact) {
+        return { province: p.province, matchedPlace: p.placePlain };
       }
     }
 
-    const distFull = editDistance(queryCompact, itemCompact);
-    const maxFull = Math.max(queryCompact.length, itemCompact.length, 1);
-    const fullSim = 1 - distFull / maxFull;
-    const fullScore = fullSim >= 0.55 ? Math.round(fullSim * 300) : 0;
+    let best = null;
+    for (const p of placeEntries) {
+      const dist = editDistance(qCompact, p.placeCompact);
+      const maxLen = Math.max(qCompact.length, p.placeCompact.length, 1);
+      const sim = 1 - dist / maxLen;
+      if (sim >= 0.82 && (!best || sim > best.sim)) {
+        best = { province: p.province, matchedPlace: p.placePlain, sim };
+      }
+    }
+    return best;
+  }
 
-    return Math.max(wordScore, fullScore);
+  function confidentTypoMatch(qPlain, qCompact) {
+    let best = null;
+    let secondBest = null;
+
+    for (const item of RAW_DATA) {
+      const itemPlain = normPlain(item.ten);
+      const itemCompact = compact(item.ten);
+
+      const distCompact = editDistance(qCompact, itemCompact);
+      const maxCompact = Math.max(qCompact.length, itemCompact.length, 1);
+      const simCompact = 1 - distCompact / maxCompact;
+
+      const distPlain = editDistance(qPlain, itemPlain);
+      const maxPlain = Math.max(qPlain.length, itemPlain.length, 1);
+      const simPlain = 1 - distPlain / maxPlain;
+
+      const sim = Math.max(simCompact, simPlain);
+      if (!best || sim > best.sim) {
+        secondBest = best;
+        best = { item, sim, dist: Math.min(distCompact, distPlain) };
+      } else if (!secondBest || sim > secondBest.sim) {
+        secondBest = { item, sim, dist: Math.min(distCompact, distPlain) };
+      }
+    }
+
+    if (!best) return null;
+
+    const gap = secondBest ? best.sim - secondBest.sim : 1;
+    if (best.sim >= 0.78 && gap >= 0.12) {
+      return best;
+    }
+    return null;
   }
 
   function lookup(rawQuery) {
@@ -340,52 +592,69 @@
     const qPlain = normPlain(rawQuery);
     const qCompact = compact(rawQuery);
 
-    if (!qPlain) return "Vui lòng nhập tên tỉnh/thành hoặc mã số.";
+    if (!qPlain) return "Không có dữ liệu";
 
-    // 1. Khớp chính xác mã số
+    // Hỏi trực tiếp mã đóng chung (100910, 700910, 550910) - riêng 700920 có trong RAW_DATA
+    const codeMatch = qPlain.match(/\b(100910|700910|550910)\b/);
+    if (codeMatch && DONG_CODES[codeMatch[1]]) {
+      return DONG_CODES[codeMatch[1]];
+    }
+
+    // Hỏi chung về ghi chú / mã đóng
+    if (/^(dong|ma dong|dong ma|dong ma nao|dong tui nao|dong ct nao|hoi dong ma nao|phan loai dong)$/.test(qPlain)) {
+      return renderDongSummary();
+    }
+
+    // Câu hỏi có từ "dong" kèm tên/mã địa danh
+    const cleanedForEntity = qPlain
+      .replace(/\b(dong|ma|nao|cho|bc|ct|vao|tui|tuyen|hoi)\b/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+    const entityCompact = compact(cleanedForEntity);
+
+    if (cleanedForEntity && cleanedForEntity !== qPlain) {
+      if (byMa.has(cleanedForEntity)) {
+        return byMa.get(cleanedForEntity).map(x => formatItem(x, false)).join("\n");
+      }
+      if (byPlain.has(cleanedForEntity)) {
+        return formatItem(byPlain.get(cleanedForEntity), false);
+      }
+      const placeInQuestion = matchSupplementalPlace(cleanedForEntity, entityCompact);
+      if (placeInQuestion) {
+        const provItem = byTen.get(norm(placeInQuestion.province));
+        if (provItem) {
+          return formatItem(provItem, true, `Từ địa danh "${rawQuery.trim()}" → khớp ${provItem.ten}`);
+        }
+      }
+    }
+
+    // 1. Khớp trực tiếp theo dữ liệu gốc: mã số hoặc tên
     if (byMa.has(q)) {
-      return byMa.get(q).map(x => formatItem(x)).join("\n");
+      return byMa.get(q).map(x => formatItem(x, false)).join("\n");
+    }
+    if (byTen.has(q)) {
+      return formatItem(byTen.get(q), false);
+    }
+    if (byPlain.has(qPlain)) {
+      return formatItem(byPlain.get(qPlain), false);
     }
 
-    // 2. Khớp tên có dấu hoặc không dấu
-    if (byTen.has(q)) return formatItem(byTen.get(q));
-    if (byPlain.has(qPlain)) return formatItem(byPlain.get(qPlain));
-
-    // 3. Khớp từ viết tắt / biến thể
-    if (ALIASES[qPlain] && byTen.has(norm(ALIASES[qPlain]))) {
-      return formatItem(byTen.get(norm(ALIASES[qPlain])), rawQuery.trim());
-    }
-    if (ALIASES[qCompact] && byTen.has(norm(ALIASES[qCompact]))) {
-      return formatItem(byTen.get(norm(ALIASES[qCompact])), rawQuery.trim());
+    // 2. Đoán bổ sung từ tên xã / huyện / thành phố / địa danh
+    const placeHit = matchSupplementalPlace(qPlain, qCompact);
+    if (placeHit) {
+      const provItem = byTen.get(norm(placeHit.province));
+      if (provItem) {
+        return formatItem(provItem, true, `Từ địa danh "${rawQuery.trim()}" → khớp ${provItem.ten}`);
+      }
     }
 
-    // 4. Tìm chuỗi con không dấu
-    const subMatches = RAW_DATA.filter(item =>
-      normPlain(item.ten).includes(qPlain) || compact(item.ten).includes(qCompact)
-    );
-    if (subMatches.length === 1) {
-      return formatItem(subMatches[0]);
-    }
-    if (subMatches.length > 1) {
-      return `Tìm thấy ${subMatches.length} kết quả:\n` + subMatches.map(x => formatItem(x)).join("\n");
+    // 3. Đoán bổ sung khi sai chính tả nhưng đủ độ chắc chắn
+    const typoHit = confidentTypoMatch(qPlain, qCompact);
+    if (typoHit) {
+      return formatItem(typoHit.item, true, `Đoán từ "${rawQuery.trim()}" → khớp ${typoHit.item.ten}`);
     }
 
-    // 5. Đoán khi sai chính tả bằng điểm tương đồng
-    const ranked = RAW_DATA
-      .map(item => ({ item, score: scoreItem(qPlain, qCompact, item) }))
-      .filter(x => x.score >= 95)
-      .sort((a, b) => b.score - a.score);
-
-    if (ranked.length === 0) {
-      return "Không tìm thấy dữ liệu khớp. Thử gõ tên tỉnh (có/không dấu) hoặc mã số.";
-    }
-
-    if (ranked.length === 1 || ranked[0].score - ranked[1].score >= 60) {
-      return formatItem(ranked[0].item, rawQuery.trim());
-    }
-
-    const top = ranked.slice(0, 4);
-    return `Gợi ý gần đúng cho "${rawQuery.trim()}":\n` + top.map(x => formatItem(x.item)).join("\n");
+    return "Không có dữ liệu";
   }
 
   function send() {
