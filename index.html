@@ -216,16 +216,16 @@
 </header>
 
 <div id="chat">
-  <div class="msg bot">Nhập tên tỉnh, bưu cục/huyện, mã số hoặc gõ <b>đóng</b> (VD: <b>kế sách</b>, <b>951750</b>, <b>trường khánh</b>, <b>700920</b>):</div>
+  <div class="msg bot">Gõ tên tỉnh, quận/huyện cũ, mã số hoặc <b>... đóng mã mấy</b> (VD: <b>tri ton</b>, <b>lam dong đóng mã mấy</b>, <b>82 đóng mã mấy</b>):</div>
 </div>
 
 <div id="input-area">
-  <input type="text" id="txt" placeholder="Gõ tên tỉnh, bưu cục hoặc mã..." autocomplete="off">
+  <input type="text" id="txt" placeholder="Gõ tên tỉnh, huyện, mã hoặc đóng mã mấy..." autocomplete="off">
   <button id="btnSend" type="button">Gửi</button>
 </div>
 
 <script>
-  // DỮ LIỆU GỐC (T = TRẠM, HP = HIỆP PHƯỚC, BC = MÃ BƯU CỤC / ĐÓNG MÃ)
+  // DỮ LIỆU GỐC (T = TRẠM, HP = HIỆP PHƯỚC, BC = BƯU CỤC)
   const RAW_DATA = [
     { loai: "TRẠM", ma: "27", ten: "CAO BẰNG" },
     { loai: "TRẠM", ma: "26", ten: "BẮC CẠN" },
@@ -289,7 +289,6 @@
     { loai: "HIỆP PHƯỚC", ma: "52", ten: "QUẢNG TRỊ" },
     { loai: "HIỆP PHƯỚC", ma: "57", ten: "QUẢNG NGÃI" },
 
-    // DANH SÁCH BƯU CỤC / ĐÓNG MÃ SÓC TRĂNG & KIỆN HCM
     { loai: "BƯU CỤC", ma: "952090", ten: "KẾ SÁCH" },
     { loai: "BƯU CỤC", ma: "953570", ten: "VĨNH CHÂU" },
     { loai: "BƯU CỤC", ma: "952750", ten: "THẠNH TRỊ" },
@@ -304,35 +303,32 @@
     { loai: "BƯU CỤC", ma: "700920", ten: "KIỆN HCM", dong: "Đóng CT cho HCM Nội 700920" }
   ];
 
-  // PHÂN LOẠI GHI CHÚ MÃ ĐÓNG TRÊN BẢNG GỐC
+  // CÁC MÃ ĐÓNG TRỰC TIẾP TRÊN BẢNG GỐC
   const DONG_CODES = {
-    "100910": `<span class="badge-tram">TRẠM</span> <b>BC 100910</b>: Đóng CT cho BC 100910 (Hà Nội liên / TP. Hà Nội và miền Bắc)`,
-    "700910": `<span class="badge-hp">HIỆP PHƯỚC</span> <b>BC 700910</b>: Đóng CT cho BC 700910 (Miền Nam; có ghi chú HP cho 82 BÌNH DƯƠNG & 81 ĐỒNG NAI)`,
-    "700920": `<span class="badge-bc">BƯU CỤC</span> <b>700920 - KIỆN HCM</b>: Đóng CT cho HCM Nội 700920 (Các địa chỉ phát tại TP. HCM)`,
-    "550910": `<span class="badge-hp">HIỆP PHƯỚC</span> <b>BC 550910</b>: Đóng CT cho BC 550910 (Miền Trung)`
+    "700910": `<span class="badge-hp">HIỆP PHƯỚC</span> <b>BC 700910</b> (Miền Nam; ghi chú riêng HP cho <b>82 BÌNH DƯƠNG</b> & <b>81 ĐỒNG NAI</b>)`,
+    "550910": `<span class="badge-hp">HIỆP PHƯỚC</span> <b>BC 550910</b> (Miền Trung)`
   };
 
-  function renderDongSummary() {
-    return (
-      "<b>Phân loại ghi chú đóng mã:</b>\n" +
-      `<span class="badge-tram">TRẠM</span>\n` +
-      "• <b>100910</b>: Đóng CT cho BC 100910 (Hà Nội liên / TP. Hà Nội và miền Bắc)\n" +
-      `<span class="badge-hp">HIỆP PHƯỚC</span>\n` +
-      "• <b>700910</b>: Đóng CT cho BC 700910 (Miền Nam; ghi chú riêng HP cho <b>82 BÌNH DƯƠNG</b> & <b>81 ĐỒNG NAI</b>)\n" +
-      "• <b>550910</b>: Đóng CT cho BC 550910 (Miền Trung)\n" +
-      `<span class="badge-bc">BƯU CỤC</span>\n` +
-      "• <b>700920</b>: Kiện HCM (Đóng CT cho HCM Nội 700920)\n" +
-      "• <b>951050</b>: Sóc Trăng - Mỹ Xuyên | <b>954410</b>: Sóc Trăng 2\n" +
-      "• <b>952090</b>: Kế Sách | <b>953570</b>: Vĩnh Châu | <b>952750</b>: Thạnh Trị\n" +
-      "• <b>952340</b>: Mỹ Tú | <b>954350</b>: Châu Thành | <b>954120</b>: Ngã Năm\n" +
-      "• <b>951750</b>: Long Phú (Trường Khánh, Tân Thạnh)\n" +
-      "• <b>954530</b>: Trần Đề - Tài Văn | <b>953890</b>: Cù Lao Dung"
-    );
+  function renderDongDirectSummary() {
+    const lines = [
+      "<b>Mã đóng trực tiếp trên bảng & dữ liệu:</b>",
+      `<span class="badge-hp">HIỆP PHƯỚC</span> <b>700910</b> (Miền Nam · HP: <b>82 Bình Dương</b>, <b>81 Đồng Nai</b>)`,
+      `<span class="badge-hp">HIỆP PHƯỚC</span> <b>550910</b> (Miền Trung)`,
+      `<span class="badge-bc">BƯU CỤC</span> <b>700920</b> (Kiện HCM → Đóng CT cho HCM Nội 700920)`
+    ];
+
+    for (const item of RAW_DATA) {
+      if (item.dong && item.ma !== "82" && item.ma !== "81" && item.ma !== "700920") {
+        lines.push(`<span class="badge-bc">BƯU CỤC</span> <b>${item.ten}</b> (${item.ma}) → ${item.dong}`);
+      }
+    }
+
+    return lines.join("\n");
   }
 
-  // LỚP ĐOÁN BỔ SUNG: Ánh xạ địa danh / xã / huyện / thành phố -> tên mục trong RAW_DATA
+  // LỚP ĐOÁN BỔ SUNG: Quận/huyện/thị xã/thành phố cũ & địa danh -> tên mục trong RAW_DATA
   const SUPPLEMENTAL_PLACES = {
-    // Sóc Trăng & các xã/huyện
+    // Sóc Trăng (bưu cục / huyện cũ)
     "soc trang": "SÓC TRĂNG - MỸ XUYÊN",
     "my xuyen": "SÓC TRĂNG - MỸ XUYÊN",
     "soc trang my xuyen": "SÓC TRĂNG - MỸ XUYÊN",
@@ -357,7 +353,259 @@
     "tphcm": "KIỆN HCM",
     "sai gon": "KIỆN HCM",
 
-    // Khánh Hòa
+    // An Giang
+    "tri ton": "AN GIANG",
+    "tinh bien": "AN GIANG",
+    "chau doc": "AN GIANG",
+    "long xuyen": "AN GIANG",
+    "an phu": "AN GIANG",
+    "tan chau": "AN GIANG",
+    "phu tan": "AN GIANG",
+    "cho moi": "AN GIANG",
+    "thoai son": "AN GIANG",
+
+    // Đồng Tháp
+    "cao lanh": "ĐỒNG THÁP",
+    "sa dec": "ĐỒNG THÁP",
+    "hong ngu": "ĐỒNG THÁP",
+    "tan hong": "ĐỒNG THÁP",
+    "tam nong": "ĐỒNG THÁP",
+    "thanh binh": "ĐỒNG THÁP",
+    "lap vo": "ĐỒNG THÁP",
+    "lai vung": "ĐỒNG THÁP",
+    "thap muoi": "ĐỒNG THÁP",
+
+    // Kiên Giang
+    "rach gia": "KIÊN GIANG",
+    "ha tien": "KIÊN GIANG",
+    "phu quoc": "KIÊN GIANG",
+    "kien luong": "KIÊN GIANG",
+    "hon dat": "KIÊN GIANG",
+    "tan hiep": "KIÊN GIANG",
+    "chau thanh kg": "KIÊN GIANG",
+    "giong rieng": "KIÊN GIANG",
+    "go quao": "KIÊN GIANG",
+    "an bien": "KIÊN GIANG",
+    "an minh": "KIÊN GIANG",
+    "vinh thuan": "KIÊN GIANG",
+    "u minh thuong": "KIÊN GIANG",
+    "kien hai": "KIÊN GIANG",
+
+    // Tiền Giang
+    "my tho": "TIỀN GIANG",
+    "go cong": "TIỀN GIANG",
+    "cai be": "TIỀN GIANG",
+    "cai lay": "TIỀN GIANG",
+    "cho gao": "TIỀN GIANG",
+    "tan phuoc": "TIỀN GIANG",
+    "tan phu dong": "TIỀN GIANG",
+
+    // Long An
+    "tan an": "LONG AN",
+    "kien tuong": "LONG AN",
+    "duc hoa": "LONG AN",
+    "duc hue": "LONG AN",
+    "ben luc": "LONG AN",
+    "thu thua": "LONG AN",
+    "tan tru": "LONG AN",
+    "can duoc": "LONG AN",
+    "can giuoc": "LONG AN",
+    "thanh hoa la": "LONG AN",
+    "moc hoa": "LONG AN",
+    "vinh hung": "LONG AN",
+    "tan hung": "LONG AN",
+
+    // Bến Tre
+    "ba tri": "BẾN TRE",
+    "binh dai": "BẾN TRE",
+    "mo cay bac": "BẾN TRE",
+    "mo cay nam": "BẾN TRE",
+    "giong trom": "BẾN TRE",
+    "thanh phu": "BẾN TRE",
+
+    // Vĩnh Long
+    "binh minh": "VĨNH LONG",
+    "binh tan": "VĨNH LONG",
+    "long ho": "VĨNH LONG",
+    "mang thit": "VĨNH LONG",
+    "tam binh": "VĨNH LONG",
+    "tra on": "VĨNH LONG",
+    "vung liem": "VĨNH LONG",
+
+    // Trà Vinh
+    "duyen hai": "TRÀ VINH",
+    "cang long": "TRÀ VINH",
+    "cau ke": "TRÀ VINH",
+    "tieu can": "TRÀ VINH",
+    "cau ngang": "TRÀ VINH",
+    "tra cu": "TRÀ VINH",
+
+    // Hậu Giang
+    "vi thanh": "HẬU GIANG",
+    "nga bay": "HẬU GIANG",
+    "long my": "HẬU GIANG",
+    "chau thanh a": "HẬU GIANG",
+    "phung hiep": "HẬU GIANG",
+    "vi thuy": "HẬU GIANG",
+
+    // Cần Thơ
+    "ninh kieu": "CẦN THƠ",
+    "binh thuy": "CẦN THƠ",
+    "cai rang": "CẦN THƠ",
+    "o mon": "CẦN THƠ",
+    "thot not": "CẦN THƠ",
+    "phong dien": "CẦN THƠ",
+    "co do": "CẦN THƠ",
+    "thoi lai": "CẦN THƠ",
+    "vinh thanh": "CẦN THƠ",
+
+    // Bạc Liêu & Cà Mau
+    "gia rai": "BẠC LIÊU",
+    "hoa binh": "BẠC LIÊU",
+    "hong dan": "BẠC LIÊU",
+    "phuoc long": "BẠC LIÊU",
+    "vinh loi": "BẠC LIÊU",
+    "dong hai": "BẠC LIÊU",
+    "nam can": "CÀ MAU",
+    "cai nuoc": "CÀ MAU",
+    "dam doi": "CÀ MAU",
+    "ngoc hien": "CÀ MAU",
+    "phu tan cm": "CÀ MAU",
+    "thoi binh": "CÀ MAU",
+    "tran van thoi": "CÀ MAU",
+    "u minh": "CÀ MAU",
+
+    // Đông Nam Bộ (Bình Dương, Đồng Nai, Tây Ninh, Bình Phước, BR-VT)
+    "thu dau mot": "BÌNH DƯƠNG",
+    "di an": "BÌNH DƯƠNG",
+    "thuan an": "BÌNH DƯƠNG",
+    "ben cat": "BÌNH DƯƠNG",
+    "tan uyen": "BÌNH DƯƠNG",
+    "bau bang": "BÌNH DƯƠNG",
+    "bac tan uyen": "BÌNH DƯƠNG",
+    "dau tieng": "BÌNH DƯƠNG",
+    "phu giao": "BÌNH DƯƠNG",
+
+    "bien hoa": "ĐỒNG NAI",
+    "long khanh": "ĐỒNG NAI",
+    "cam my": "ĐỒNG NAI",
+    "dinh quan": "ĐỒNG NAI",
+    "long thanh": "ĐỒNG NAI",
+    "nhon trach": "ĐỒNG NAI",
+    "tan phu dn": "ĐỒNG NAI",
+    "thong nhat": "ĐỒNG NAI",
+    "trang bom": "ĐỒNG NAI",
+    "vinh cuu": "ĐỒNG NAI",
+    "xuan loc": "ĐỒNG NAI",
+
+    "hoa thanh": "TÂY NINH",
+    "trang bang": "TÂY NINH",
+    "ben cau": "TÂY NINH",
+    "chau thanh tn": "TÂY NINH",
+    "duong minh chau": "TÂY NINH",
+    "go dau": "TÂY NINH",
+    "tan bien": "TÂY NINH",
+    "tan chau tn": "TÂY NINH",
+
+    "dong xoai": "BÌNH PHƯỚC",
+    "binh long": "BÌNH PHƯỚC",
+    "phuoc long bp": "BÌNH PHƯỚC",
+    "chon thanh": "BÌNH PHƯỚC",
+    "hon quan": "BÌNH PHƯỚC",
+    "loc ninh": "BÌNH PHƯỚC",
+    "bu dop": "BÌNH PHƯỚC",
+    "bu gia map": "BÌNH PHƯỚC",
+    "bu dang": "BÌNH PHƯỚC",
+    "dong phu": "BÌNH PHƯỚC",
+    "phu rieng": "BÌNH PHƯỚC",
+
+    "vung tau": "BÀ RỊA VŨNG TÀU",
+    "ba ria": "BÀ RỊA VŨNG TÀU",
+    "brvt": "BÀ RỊA VŨNG TÀU",
+    "phu my": "BÀ RỊA VŨNG TÀU",
+    "ho tram": "BÀ RỊA VŨNG TÀU",
+    "xuyen moc": "BÀ RỊA VŨNG TÀU",
+    "long dien": "BÀ RỊA VŨNG TÀU",
+    "dat do": "BÀ RỊA VŨNG TÀU",
+    "chau duc": "BÀ RỊA VŨNG TÀU",
+    "con dao": "BÀ RỊA VŨNG TÀU",
+
+    // Tây Nguyên & Duyên hải miền Trung
+    "da lat": "LÂM ĐỒNG",
+    "bao loc": "LÂM ĐỒNG",
+    "bao lam": "LÂM ĐỒNG",
+    "cat tien": "LÂM ĐỒNG",
+    "da huoai": "LÂM ĐỒNG",
+    "da teh": "LÂM ĐỒNG",
+    "dam rong": "LÂM ĐỒNG",
+    "di linh": "LÂM ĐỒNG",
+    "don duong": "LÂM ĐỒNG",
+    "duc trong": "LÂM ĐỒNG",
+    "lac duong": "LÂM ĐỒNG",
+    "lam ha": "LÂM ĐỒNG",
+
+    "buon ma thuot": "ĐẮKLAK",
+    "bmt": "ĐẮKLAK",
+    "daklak": "ĐẮKLAK",
+    "dac lak": "ĐẮKLAK",
+    "dak lac": "ĐẮKLAK",
+    "dac lac": "ĐẮKLAK",
+    "buon ho": "ĐẮKLAK",
+    "ea kar": "ĐẮKLAK",
+    "ea hleo": "ĐẮKLAK",
+    "ea sup": "ĐẮKLAK",
+    "krong ana": "ĐẮKLAK",
+    "krong bong": "ĐẮKLAK",
+    "krong buk": "ĐẮKLAK",
+    "krong nang": "ĐẮKLAK",
+    "krong pac": "ĐẮKLAK",
+    "cu kuint": "ĐẮKLAK",
+    "lak": "ĐẮKLAK",
+    "m drak": "ĐẮKLAK",
+    "mdrak": "ĐẮKLAK",
+
+    "gia nghia": "ĐAK NÔNG",
+    "daknong": "ĐAK NÔNG",
+    "dac nong": "ĐAK NÔNG",
+    "cujut": "ĐAK NÔNG",
+    "cu jut": "ĐAK NÔNG",
+    "dak glong": "ĐAK NÔNG",
+    "dak mil": "ĐAK NÔNG",
+    "dak r lap": "ĐAK NÔNG",
+    "krong no": "ĐAK NÔNG",
+    "tuy duc": "ĐAK NÔNG",
+
+    "pleiku": "GIA LAI",
+    "an khe": "GIA LAI",
+    "ayun pa": "GIA LAI",
+    "chu pah": "GIA LAI",
+    "chu prong": "GIA LAI",
+    "chu se": "GIA LAI",
+    "chu puH": "GIA LAI",
+    "chu puh": "GIA LAI",
+    "dak doa": "GIA LAI",
+    "dak po": "GIA LAI",
+    "duc co": "GIA LAI",
+    "ia grai": "GIA LAI",
+    "ia pa": "GIA LAI",
+    "kbang": "GIA LAI",
+    "kong chro": "GIA LAI",
+    "krong pa": "GIA LAI",
+    "mang yang": "GIA LAI",
+    "phu thien": "GIA LAI",
+
+    "kon tum": "KON TOM",
+    "kontum": "KON TOM",
+    "dak glei": "KON TOM",
+    "dak ha": "KON TOM",
+    "dak to": "KON TOM",
+    "ia h drai": "KON TOM",
+    "kon plong": "KON TOM",
+    "kon ray": "KON TOM",
+    "ngoc hoi": "KON TOM",
+    "sa thay": "KON TOM",
+    "tu mo rong": "KON TOM",
+
     "nha trang": "KHÁNH HÒA",
     "cam ranh": "KHÁNH HÒA",
     "ninh hoa": "KHÁNH HÒA",
@@ -366,100 +614,288 @@
     "cam lam": "KHÁNH HÒA",
     "khanh son": "KHÁNH HÒA",
     "khanh vinh": "KHÁNH HÒA",
+    "truong sa": "KHÁNH HÒA",
 
-    // Lâm Đồng
-    "da lat": "LÂM ĐỒNG",
-    "bao loc": "LÂM ĐỒNG",
-    "duc trong": "LÂM ĐỒNG",
-    "di linh": "LÂM ĐỒNG",
-    "lac duong": "LÂM ĐỒNG",
-
-    // Bà Rịa - Vũng Tàu
-    "vung tau": "BÀ RỊA VŨNG TÀU",
-    "ba ria": "BÀ RỊA VŨNG TÀU",
-    "brvt": "BÀ RỊA VŨNG TÀU",
-    "phu my": "BÀ RỊA VŨNG TÀU",
-    "ho tram": "BÀ RỊA VŨNG TÀU",
-    "con dao": "BÀ RỊA VŨNG TÀU",
-
-    // Bình Thuận & Ninh Thuận
     "phan thiet": "BÌNH THUẬN",
     "la gi": "BÌNH THUẬN",
     "mui ne": "BÌNH THUẬN",
+    "bac binh": "BÌNH THUẬN",
+    "duc linh": "BÌNH THUẬN",
+    "ham tan": "BÌNH THUẬN",
+    "ham thuan bac": "BÌNH THUẬN",
+    "ham thuan nam": "BÌNH THUẬN",
+    "phu quy": "BÌNH THUẬN",
+    "tanh linh": "BÌNH THUẬN",
+    "tuy phong": "BÌNH THUẬN",
+
     "phan rang": "NINH THUẬN",
     "thap cham": "NINH THUẬN",
+    "bac ai": "NINH THUẬN",
+    "ninh hai": "NINH THUẬN",
+    "ninh phuoc": "NINH THUẬN",
+    "ninh son": "NINH THUẬN",
+    "thuan bac": "NINH THUẬN",
+    "thuan nam": "NINH THUẬN",
 
-    // Tây Nguyên & Miền Trung
-    "buon ma thuot": "ĐẮKLAK",
-    "bmt": "ĐẮKLAK",
-    "daklak": "ĐẮKLAK",
-    "dac lak": "ĐẮKLAK",
-    "dak lac": "ĐẮKLAK",
-    "dac lac": "ĐẮKLAK",
-    "gia nghia": "ĐAK NÔNG",
-    "daknong": "ĐAK NÔNG",
-    "dac nong": "ĐAK NÔNG",
-    "pleiku": "GIA LAI",
-    "kon tum": "KON TOM",
-    "kontum": "KON TOM",
-    "quy nhon": "BÌNH ĐỊNH",
     "tuy hoa": "PHÚ YÊN",
+    "song cau": "PHÚ YÊN",
+    "dong hoa": "PHÚ YÊN",
+    "dong xuan": "PHÚ YÊN",
+    "phu hoa": "PHÚ YÊN",
+    "son hoa": "PHÚ YÊN",
+    "song hinh": "PHÚ YÊN",
+    "tay hoa": "PHÚ YÊN",
+    "tuy an": "PHÚ YÊN",
+
+    "quy nhon": "BÌNH ĐỊNH",
+    "an lao": "BÌNH ĐỊNH",
+    "an nhon": "BÌNH ĐỊNH",
+    "hoai an": "BÌNH ĐỊNH",
+    "hoai nhon": "BÌNH ĐỊNH",
+    "phu cat": "BÌNH ĐỊNH",
+    "phu my bd": "BÌNH ĐỊNH",
+    "tay son": "BÌNH ĐỊNH",
+    "tuy phuoc": "BÌNH ĐỊNH",
+    "van canh": "BÌNH ĐỊNH",
+    "vinh thanh bd": "BÌNH ĐỊNH",
+
+    "quang ngai": "QUẢNG NGÃI",
+    "ba to": "QUẢNG NGÃI",
+    "binh son": "QUẢNG NGÃI",
+    "duc pho": "QUẢNG NGÃI",
+    "ly son": "QUẢNG NGÃI",
+    "minh long": "QUẢNG NGÃI",
+    "mo duc": "QUẢNG NGÃI",
+    "nghia hanh": "QUẢNG NGÃI",
+    "son ha": "QUẢNG NGÃI",
+    "son tay": "QUẢNG NGÃI",
+    "son tinh": "QUẢNG NGÃI",
+    "tra bong": "QUẢNG NGÃI",
+    "tu nghia": "QUẢNG NGÃI",
+
     "hoi an": "QUÃNG NAM",
     "tam ky": "QUÃNG NAM",
     "quang nam": "QUÃNG NAM",
-    "quang ngai": "QUẢNG NGÃI",
-    "ly son": "QUẢNG NGÃI",
-    "dong hoi": "QUẢNG BÌNH",
-    "dong ha": "QUẢNG TRỊ",
+    "bac tra my": "QUÃNG NAM",
+    "dai loc": "QUÃNG NAM",
+    "dien ban": "QUÃNG NAM",
+    "dong giang": "QUÃNG NAM",
+    "duy xuyen": "QUÃNG NAM",
+    "hiep duc": "QUÃNG NAM",
+    "nam giang": "QUÃNG NAM",
+    "nam tra my": "QUÃNG NAM",
+    "nong son": "QUÃNG NAM",
+    "phu ninh": "QUÃNG NAM",
+    "phuoc son": "QUÃNG NAM",
+    "que son": "QUÃNG NAM",
+    "tay giang": "QUÃNG NAM",
+    "thang binh": "QUÃNG NAM",
+    "tien phuoc": "QUÃNG NAM",
+
     "thua thien hue": "HUẾ",
     "tt hue": "HUẾ",
     "tthue": "HUẾ",
-    "vinh": "NGHỆ AN",
+    "huong thuy": "HUẾ",
+    "huong tra": "HUẾ",
+    "phong dien hue": "HUẾ",
+    "phu loc": "HUẾ",
+    "phu vang": "HUẾ",
+    "quang dien": "HUẾ",
+    "a luoi": "HUẾ",
+    "nam dong": "HUẾ",
 
-    // Miền Bắc
+    "dong hoi": "QUẢNG BÌNH",
+    "ba don": "QUẢNG BÌNH",
+    "bo trach": "QUẢNG BÌNH",
+    "le thuy": "QUẢNG BÌNH",
+    "minh hoa": "QUẢNG BÌNH",
+    "quang ninh qb": "QUẢNG BÌNH",
+    "quang trach": "QUẢNG BÌNH",
+    "tuyen hoa": "QUẢNG BÌNH",
+
+    "dong ha": "QUẢNG TRỊ",
+    "quang tri": "QUẢNG TRỊ",
+    "cam lo": "QUẢNG TRỊ",
+    "con co": "QUẢNG TRỊ",
+    "da krong": "QUẢNG TRỊ",
+    "gio linh": "QUẢNG TRỊ",
+    "hai lang": "QUẢNG TRỊ",
+    "huong hoa": "QUẢNG TRỊ",
+    "trieu phong": "QUẢNG TRỊ",
+    "vinh linh": "QUẢNG TRỊ",
+
+    // Bắc Trung Bộ & miền Bắc
+    "hong linh": "HÀ TĨNH",
+    "ky anh": "HÀ TĨNH",
+    "can loc": "HÀ TĨNH",
+    "cam xuyen": "HÀ TĨNH",
+    "duc tho": "HÀ TĨNH",
+    "huong khe": "HÀ TĨNH",
+    "huong son": "HÀ TĨNH",
+    "loc ha": "HÀ TĨNH",
+    "nghi xuan": "HÀ TĨNH",
+    "thach ha": "HÀ TĨNH",
+    "vu quang": "HÀ TĨNH",
+
+    "vinh": "NGHỆ AN",
+    "cua lo": "NGHỆ AN",
+    "thai hoa": "NGHỆ AN",
+    "hoang mai": "NGHỆ AN",
+    "anh son": "NGHỆ AN",
+    "con cuong": "NGHỆ AN",
+    "dien chau": "NGHỆ AN",
+    "do luong": "NGHỆ AN",
+    "hung nguyen": "NGHỆ AN",
+    "ky son": "NGHỆ AN",
+    "nam dan": "NGHỆ AN",
+    "nghi loc": "NGHỆ AN",
+    "nghia dan": "NGHỆ AN",
+    "que phong": "NGHỆ AN",
+    "quy chau": "NGHỆ AN",
+    "quy hop": "NGHỆ AN",
+    "quynh luu": "NGHỆ AN",
+    "tan ky": "NGHỆ AN",
+    "thanh chuong": "NGHỆ AN",
+    "tuong duong": "NGHỆ AN",
+    "yen thanh": "NGHỆ AN",
+
+    "bim son": "THANH HÓA",
+    "nghi son": "THANH HÓA",
+    "sam son": "THANH HÓA",
+    "ba thuoc": "THANH HÓA",
+    "cam thuy": "THANH HÓA",
+    "dong son": "THANH HÓA",
+    "ha trung": "THANH HÓA",
+    "hau loc": "THANH HÓA",
+    "hoang hoa": "THANH HÓA",
+    "lang chanh": "THANH HÓA",
+    "muong lat": "THANH HÓA",
+    "nga son": "THANH HÓA",
+    "ngoc lac": "THANH HÓA",
+    "nhu thanh": "THANH HÓA",
+    "nhu xuan": "THANH HÓA",
+    "nong cong": "THANH HÓA",
+    "quan hoa": "THANH HÓA",
+    "quan son": "THANH HÓA",
+    "quang xuong": "THANH HÓA",
+    "thach thanh": "THANH HÓA",
+    "thieu hoa": "THANH HÓA",
+    "tho xuan": "THANH HÓA",
+    "thuong xuan": "THANH HÓA",
+    "trieu son": "THANH HÓA",
+    "vinh loc": "THANH HÓA",
+    "yen dinh": "THANH HÓA",
+
     "ha long": "QUANG NINH",
     "cam pha": "QUANG NINH",
     "mong cai": "QUANG NINH",
     "uong bi": "QUANG NINH",
+    "dong trieu": "QUANG NINH",
+    "quang yen": "QUANG NINH",
+    "ba che": "QUANG NINH",
+    "binh lieu": "QUANG NINH",
+    "co to": "QUANG NINH",
+    "dam ha": "QUANG NINH",
+    "hai ha": "QUANG NINH",
+    "hoanh bo": "QUANG NINH",
+    "tien yen": "QUANG NINH",
+    "van don": "QUANG NINH",
+
     "sa pa": "LÀO CAI",
+    "bac ha": "LÀO CAI",
+    "bao thang": "LÀO CAI",
+    "bao yen": "LÀO CAI",
+    "bat xat": "LÀO CAI",
+    "muong khuong": "LÀO CAI",
+    "si ma cai": "LÀO CAI",
+    "van ban": "LÀO CAI",
+
     "dien bien phu": "ĐIỆN BIÊN",
+    "muong lay": "ĐIỆN BIÊN",
+    "dien bien": "ĐIỆN BIÊN",
+    "dien bien dong": "ĐIỆN BIÊN",
+    "muong ang": "ĐIỆN BIÊN",
+    "muong cha": "ĐIỆN BIÊN",
+    "muong nhe": "ĐIỆN BIÊN",
+    "nam po": "ĐIỆN BIÊN",
+    "tua chua": "ĐIỆN BIÊN",
+    "tuan giao": "ĐIỆN BIÊN",
+
     "moc chau": "SƠN LA",
+    "bac yen": "SƠN LA",
+    "mai son": "SƠN LA",
+    "muong la": "SƠN LA",
+    "phu yen sl": "SƠN LA",
+    "quynh nhai": "SƠN LA",
+    "song ma": "SƠN LA",
+    "sop cop": "SƠN LA",
+    "thuan chau": "SƠN LA",
+    "van ho": "SƠN LA",
+    "yen chau": "SƠN LA",
+
     "viet tri": "PHÚ THỌ",
+    "phu tho": "PHÚ THỌ",
+    "cam khe": "PHÚ THỌ",
+    "doan hung": "PHÚ THỌ",
+    "ha hoa": "PHÚ THỌ",
+    "lam thao": "PHÚ THỌ",
+    "phu ninh pt": "PHÚ THỌ",
+    "tam nong pt": "PHÚ THỌ",
+    "tan son": "PHÚ THỌ",
+    "thanh ba": "PHÚ THỌ",
+    "thanh son": "PHÚ THỌ",
+    "thanh thuy": "PHÚ THỌ",
+    "yen lap": "PHÚ THỌ",
+
     "tam dao": "VĨNH PHÚC",
+    "phuc yen": "VĨNH PHÚC",
+    "vinh yen": "VĨNH PHÚC",
+    "binh xuyen": "VĨNH PHÚC",
+    "lap thach": "VĨNH PHÚC",
+    "song lo": "VĨNH PHÚC",
+    "tam duong": "VĨNH PHÚC",
+    "vinh tuong": "VĨNH PHÚC",
+    "yen lac": "VĨNH PHÚC",
+
     "tu son": "BẮC NINH",
+    "gia binh": "BẮC NINH",
+    "luong tai": "BẮC NINH",
+    "que vo": "BẮC NINH",
+    "thuan thanh": "BẮC NINH",
+    "tien du": "BẮC NINH",
+    "yen phong": "BẮC NINH",
+
     "chi linh": "HẢI DƯƠNG",
+    "kinh mon": "HẢI DƯƠNG",
+    "binh giang": "HẢI DƯƠNG",
+    "cam giang": "HẢI DƯƠNG",
+    "gia loc": "HẢI DƯƠNG",
+    "nam sach": "HẢI DƯƠNG",
+    "ninh giang": "HẢI DƯƠNG",
+    "thanh ha": "HẢI DƯƠNG",
+    "thanh mien": "HẢI DƯƠNG",
+    "tu ky": "HẢI DƯƠNG",
+
     "do son": "HẢI PHÒNG",
     "cat ba": "HẢI PHÒNG",
-    "thai nguyen": "THÁI NGUYÊN",
+    "cat hai": "HẢI PHÒNG",
+    "an duong": "HẢI PHÒNG",
+    "an lao hp": "HẢI PHÒNG",
+    "bach long vi": "HẢI PHÒNG",
+    "kien thuy": "HẢI PHÒNG",
+    "thuy nguyen": "HẢI PHÒNG",
+    "tien lang": "HẢI PHÒNG",
+    "vinh bao": "HẢI PHÒNG",
 
-    // Đông Nam Bộ & ĐBSCL
-    "thu dau mot": "BÌNH DƯƠNG",
-    "di an": "BÌNH DƯƠNG",
-    "thuan an": "BÌNH DƯƠNG",
-    "ben cat": "BÌNH DƯƠNG",
-    "tan uyen": "BÌNH DƯƠNG",
-    "bien hoa": "ĐỒNG NAI",
-    "long khanh": "ĐỒNG NAI",
-    "nhon trach": "ĐỒNG NAI",
-    "long thanh": "ĐỒNG NAI",
-    "phu quoc": "KIÊN GIANG",
-    "rach gia": "KIÊN GIANG",
-    "ha tien": "KIÊN GIANG",
-    "long xuyen": "AN GIANG",
-    "chau doc": "AN GIANG",
-    "my tho": "TIỀN GIANG",
-    "cai be": "TIỀN GIANG",
-    "cao lanh": "ĐỒNG THÁP",
-    "sa dec": "ĐỒNG THÁP",
-    "hong ngu": "ĐỒNG THÁP",
-    "tan an": "LONG AN",
-    "vi thanh": "HẬU GIANG",
-    "nga bay": "HẬU GIANG",
-    "long my": "HẬU GIANG",
-    "o mon": "CẦN THƠ",
-    "binh thuy": "CẦN THƠ",
-    "cai rang": "CẦN THƠ",
-    "thot not": "CẦN THƠ"
+    "thai nguyen": "THÁI NGUYÊN",
+    "song cong": "THÁI NGUYÊN",
+    "pho yen": "THÁI NGUYÊN",
+    "dai tu": "THÁI NGUYÊN",
+    "dinh hoa": "THÁI NGUYÊN",
+    "dong hy": "THÁI NGUYÊN",
+    "phu binh": "THÁI NGUYÊN",
+    "phu luong": "THÁI NGUYÊN",
+    "vo nhai": "THÁI NGUYÊN"
   };
 
   function stripTone(s) {
@@ -523,13 +959,16 @@
   const bcCount = RAW_DATA.filter(x => x.loai === "BƯU CỤC").length;
   document.getElementById("stats").textContent = `T: ${tramCount} | HP: ${hpCount} | BC: ${bcCount}`;
 
-  function formatItem(item, isSupplemental = false, noteText = "") {
+  function formatItem(item, isSupplemental = false, noteText = "", askDong = false) {
     let tag = `<span class="badge-tram">TRẠM</span>`;
     if (item.loai === "HIỆP PHƯỚC") tag = `<span class="badge-hp">HIỆP PHƯỚC</span>`;
     else if (item.loai === "BƯU CỤC") tag = `<span class="badge-bc">BƯU CỤC</span>`;
 
     const guessBadge = isSupplemental ? `<span class="badge-guess">Đoán bổ sung</span>` : "";
-    const dongLine = item.dong ? `<span class="dong-note">Đóng: ${item.dong}</span>` : "";
+    const dongText = item.dong
+      ? item.dong
+      : (askDong ? `Mã trên bảng: <b>${item.ma}</b>` : "");
+    const dongLine = dongText ? `<span class="dong-note">Đóng: ${dongText}</span>` : "";
     const note = noteText ? `<span class="hint">${noteText}</span>` : "";
     return `${tag} <b>${item.ten}</b> (Mã: <b>${item.ma}</b>)${guessBadge}${dongLine}${note}`;
   }
@@ -587,6 +1026,42 @@
     return null;
   }
 
+  function findRawEntity(queryPlain, queryCompact) {
+    if (!queryPlain) return null;
+    if (byMa.has(queryPlain)) {
+      return { items: byMa.get(queryPlain), isSupplemental: false, note: "" };
+    }
+    if (byTen.has(queryPlain)) {
+      return { items: [byTen.get(queryPlain)], isSupplemental: false, note: "" };
+    }
+    if (byPlain.has(queryPlain)) {
+      return { items: [byPlain.get(queryPlain)], isSupplemental: false, note: "" };
+    }
+
+    const placeHit = matchSupplementalPlace(queryPlain, queryCompact);
+    if (placeHit) {
+      const provItem = byTen.get(norm(placeHit.province));
+      if (provItem) {
+        return {
+          items: [provItem],
+          isSupplemental: true,
+          note: `Từ "${queryPlain}" → khớp ${provItem.ten}`
+        };
+      }
+    }
+
+    const typoHit = confidentTypoMatch(queryPlain, queryCompact);
+    if (typoHit) {
+      return {
+        items: [typoHit.item],
+        isSupplemental: true,
+        note: `Đoán từ "${queryPlain}" → khớp ${typoHit.item.ten}`
+      };
+    }
+
+    return null;
+  }
+
   function lookup(rawQuery) {
     const q = norm(rawQuery);
     const qPlain = normPlain(rawQuery);
@@ -594,38 +1069,35 @@
 
     if (!qPlain) return "Không có dữ liệu";
 
-    // Hỏi trực tiếp mã đóng chung (100910, 700910, 550910) - riêng 700920 có trong RAW_DATA
-    const codeMatch = qPlain.match(/\b(100910|700910|550910)\b/);
+    // Hỏi trực tiếp mã đóng chung trên bảng gốc (700910, 550910)
+    const codeMatch = qPlain.match(/\b(700910|550910)\b/);
     if (codeMatch && DONG_CODES[codeMatch[1]]) {
       return DONG_CODES[codeMatch[1]];
     }
 
-    // Hỏi chung về ghi chú / mã đóng
-    if (/^(dong|ma dong|dong ma|dong ma nao|dong tui nao|dong ct nao|hoi dong ma nao|phan loai dong)$/.test(qPlain)) {
-      return renderDongSummary();
+    // Hỏi chung "đóng mã nào" / "đóng mã mấy" -> tổng hợp mã đóng trực tiếp
+    if (/^(dong|ma dong|dong ma|dong ma nao|dong ma may|dong tui nao|dong ct nao|hoi dong ma nao|hoi dong ma may|dong vao ma nao|dong vao ma may)$/.test(qPlain)) {
+      return renderDongDirectSummary();
     }
 
-    // Câu hỏi có từ "dong" kèm tên/mã địa danh
+    // Câu hỏi đóng mã kèm tên/địa danh/mã -> chỉ bỏ phần cụm từ hỏi đóng, giữ nguyên tên địa danh
+    const dongAskPattern = /\b(dong(\s+(vao|cho|tui|ct))?\s+(ma\s+)?(nao|may)|ma\s+dong(\s+(nao|may))?)\b/g;
+    const hasDongAsk = dongAskPattern.test(qPlain);
     const cleanedForEntity = qPlain
-      .replace(/\b(dong|ma|nao|cho|bc|ct|vao|tui|tuyen|hoi)\b/g, " ")
+      .replace(dongAskPattern, " ")
+      .replace(/^(hoi|cho|tuyen|bc)\s+/g, " ")
       .replace(/\s+/g, " ")
       .trim();
     const entityCompact = compact(cleanedForEntity);
 
-    if (cleanedForEntity && cleanedForEntity !== qPlain) {
-      if (byMa.has(cleanedForEntity)) {
-        return byMa.get(cleanedForEntity).map(x => formatItem(x, false)).join("\n");
+    if (hasDongAsk && cleanedForEntity) {
+      const found = findRawEntity(cleanedForEntity, entityCompact);
+      if (found) {
+        return found.items
+          .map(x => formatItem(x, found.isSupplemental, found.note, true))
+          .join("\n");
       }
-      if (byPlain.has(cleanedForEntity)) {
-        return formatItem(byPlain.get(cleanedForEntity), false);
-      }
-      const placeInQuestion = matchSupplementalPlace(cleanedForEntity, entityCompact);
-      if (placeInQuestion) {
-        const provItem = byTen.get(norm(placeInQuestion.province));
-        if (provItem) {
-          return formatItem(provItem, true, `Từ địa danh "${rawQuery.trim()}" → khớp ${provItem.ten}`);
-        }
-      }
+      return "Không có dữ liệu";
     }
 
     // 1. Khớp trực tiếp theo dữ liệu gốc: mã số hoặc tên
@@ -644,14 +1116,14 @@
     if (placeHit) {
       const provItem = byTen.get(norm(placeHit.province));
       if (provItem) {
-        return formatItem(provItem, true, `Từ địa danh "${rawQuery.trim()}" → khớp ${provItem.ten}`);
+        return formatItem(provItem, true, `Từ "${rawQuery.trim()}" → ${provItem.ten}`);
       }
     }
 
     // 3. Đoán bổ sung khi sai chính tả nhưng đủ độ chắc chắn
     const typoHit = confidentTypoMatch(qPlain, qCompact);
     if (typoHit) {
-      return formatItem(typoHit.item, true, `Đoán từ "${rawQuery.trim()}" → khớp ${typoHit.item.ten}`);
+      return formatItem(typoHit.item, true, `Đoán từ "${rawQuery.trim()}" → ${typoHit.item.ten}`);
     }
 
     return "Không có dữ liệu";
